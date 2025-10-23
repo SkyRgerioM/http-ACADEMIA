@@ -1,0 +1,376 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acesso de PIN Estilizado</title>
+    <!-- Carrega Tailwind CSS para utilitários de layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a fonte Inter (padrão recomendado) */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --primary-blue: #369eff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Fundo inicial: Bandeira da Jamaica (Web 1 - Login) */
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/0/0a/Flag_of_Jamaica.svg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+            z-index: 0;
+            display: flex; /* Garante que o body possa centralizar os containers */
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            /* Adiciona uma transição suave para a mudança de fundo */
+            transition: background-image 0.5s ease-in-out;
+        }
+
+        /* OVERLAY ESCURO PARA DIMINUIR A LUMINOSIDADE */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6); /* Camada preta com 60% de opacidade */
+            z-index: -1;
+        }
+
+        /* --- CSS CUSTOMIZADO PARA O FORMULÁRIO DE PIN --- */
+        .form-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #1e78ff00;
+            border-radius: 16px;
+            box-shadow: 0 4px 30px rgba(26, 17, 17, 0.521);
+            backdrop-filter: blur(8.2px);
+            -webkit-backdrop-filter: blur(8.2px);
+            border: 1px solid #000000d8;
+            width: 18em;
+            height: 18em;
+            padding: 2em;
+            margin: auto;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: auto;
+            margin-bottom: auto;
+        }
+
+        .form-container p {
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 1em;
+        }
+
+        .inp-group {
+            display: flex;
+            justify-content: center;
+            gap: 0.5em;
+            margin-bottom: 1.5em;
+        }
+
+        .input {
+            color: #fff;
+            height: 2.5em;
+            width: 2.5em;
+            text-align: center;
+            background: #00000000;
+            outline: none;
+            border: 1px var(--primary-blue) solid;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            caret-color: var(--primary-blue);
+            font-size: 1.25rem;
+        }
+
+        .input:focus {
+            outline: none;
+            border: 1px #fff solid;
+            box-shadow: 0 0 10px var(--primary-blue);
+        }
+
+        .input:not(:placeholder-shown) {
+            opacity: 1;
+        }
+
+        .form-container button {
+            margin-left: auto;
+            margin-right: auto;
+            background-color: #00000000;
+            color: #fff;
+            width: 100%;
+            height: 2.8em;
+            border: var(--primary-blue) 0.2em solid;
+            border-radius: 11px;
+            transition: all 0.5s ease;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .form-container button:hover {
+            background-color: var(--primary-blue);
+            box-shadow: 0 0 15px var(--primary-blue);
+        }
+
+        .error-message {
+            color: #ff4d4d;
+            text-align: center;
+            font-size: 0.9em;
+            height: 1.5em;
+        }
+
+        /* Animação do SVG (mantida) */
+        @keyframes anim {
+            0% { transform: translateY(-70px); }
+            50% { transform: translateY(-19px); }
+            100% { transform: translateY(-70px); }
+        }
+
+        .svg {
+            filter: blur(20px);
+            z-index: -1;
+            position: absolute;
+            opacity: 50%;
+            animation: anim 3s infinite;
+        }
+
+        /* --- CSS CUSTOMIZADO PARA O NOVO CARD DE MENU (WEB 2) --- */
+        .card {
+            width: 200px;
+            background-color: rgba(36, 40, 50, 1);
+            background-image: linear-gradient(
+                139deg,
+                rgba(36, 40, 50, 1) 0%,
+                rgba(36, 40, 50, 1) 0%,
+                rgba(37, 28, 40, 1) 100%
+            );
+            border-radius: 10px;
+            padding: 15px 0px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card .separator {
+            border-top: 1.5px solid #42434a;
+        }
+
+        .card .list {
+            list-style-type: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 0px 10px;
+        }
+
+        .card .list .element {
+            display: flex;
+            align-items: center;
+            color: #7e8590;
+            gap: 10px;
+            transition: all 0.3s ease-out;
+            padding: 4px 7px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .card .list .element svg {
+            width: 19px;
+            height: 19px;
+            transition: all 0.3s ease-out;
+        }
+
+        .card .list .element .label {
+            font-weight: 600;
+        }
+
+        .card .list .element:hover {
+            background-color: #5353ff;
+            color: #ffffff;
+            transform: translate(1px, -1px);
+        }
+        .card .list .delete:hover {
+            background-color: #8e2a2a;
+        }
+
+        .card .list .element:active {
+            transform: scale(0.99);
+        }
+
+        .card .list:not(:last-child) .element:hover svg {
+            stroke: #ffffff;
+        }
+
+        .card .list:last-child svg {
+            stroke: #bd89ff;
+        }
+        .card .list:last-child .element {
+            color: #bd89ff;
+        }
+
+        .card .list:last-child .element:hover {
+            background-color: rgba(56, 45, 71, 0.836);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VISÃO 1: FORMULÁRIO DE PIN -->
+    <div id="login-view" class="w-full max-w-md flex justify-center items-center">
+        <div class="form-container">
+            <!-- Simulação do SVG animado (mantendo a classe para o estilo) -->
+            <svg class="svg" width="100%" height="100%" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <path class="path" d="M37.3,-52.1C49.9,-46.8,61.9,-37,68.9,-23.7C76,-10.4,78,6.5,70.9,19.3C63.8,32.2,47.5,41.1,31.4,45.4C15.3,49.8,-0.5,49.5,-16.9,46.9C-33.4,44.4,-50.3,39.6,-59.5,29.3C-68.7,19,-70.2,3.3,-66.1,-12.3C-62,-27.9,-52.3,-43.5,-39.1,-48.9C-25.9,-54.3,-9.1,-49.4,3.1,-48.3C15.2,-47.2,28.3,-49.9,37.3,-52.1Z" transform="translate(100 100)" />
+            </svg>
+
+            <form id="pin-form" class="content" onsubmit="event.preventDefault(); checkPin();">
+                <!-- TEXTO PARA O ANO DE ANIVERSÁRIO -->
+                <p>Insira seu Ano de Aniversário, Alex</p>
+                
+                <div class="inp-group">
+                    <input class="input" type="password" maxlength="1" data-index="0" required>
+                    <input class="input" type="password" maxlength="1" data-index="1" required>
+                    <input class="input" type="password" maxlength="1" data-index="2" required>
+                    <input class="input" type="password" maxlength="1" data-index="3" required>
+                </div>
+                
+                <div id="error-message" class="error-message"></div>
+                
+                <button type="submit">ENTRAR</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- VISÃO 2: CARD DE MENU (NOVO ESTILO) -->
+    <div id="success-view" class="hidden w-full h-full flex justify-center items-center">
+        <div class="card">
+            <!-- Título do Menu -->
+            <h3 class="text-white text-lg font-bold px-4 pt-2">VAI TREINAR OQUE HOJE?</h3>
+
+            <!-- Seção de navegação -->
+            <ul class="list">
+                <li class="element">
+                    <!-- Home icon (SVG de exemplo) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-home"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    <span class="label">CASA DA ALANA</span>
+                </li>
+                <li class="element">
+                    <!-- Settings icon (SVG de exemplo) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.75 1.3a2 2 0 0 0 .73 2.73l.15.08a2 2 0 0 1 1 1.74v.43a2 2 0 0 1-1 1.73l-.15.08a2 2 0 0 0-.73 2.73l.75 1.3a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.44.25c.78.44 1.76.44 2.54 0l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73.73l.75-1.3a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.43a2 2 0 0 1 1-1.73l.15-.08a2 2 0 0 0 .73-2.73l-.75-1.3a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-1 1.73v-.18a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span class="label">CARDIO COM A ALICE E A FERNANDA</span>
+                </li>
+                <li class="element">
+                    <!-- Users icon (SVG de exemplo) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                    <span class="label">POSTERIOR</span>
+                </li>
+            </ul>
+            
+            <div class="separator"></div>
+
+            <!-- Seção de Ações (com estilo diferente - :last-child) -->
+            <ul class="list">
+                <li class="element delete" onclick="resetApp()">
+                    <!-- Log Out icon (SVG de exemplo) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-log-out"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+                    <span class="label">TO DE OLHO EM NEGÃO</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Acesso liberado APENAS para o ano de aniversário: 1999.
+        const CORRECT_YEAR = 1999;
+        
+        // URLs das imagens de fundo
+        const JAMAICA_BG = "url('https://upload.wikimedia.org/wikipedia/commons/0/0a/Flag_of_Jamaica.svg')";
+        const YAKAZA_BG = "url('https://4kwallpapers.com/images/walls/thumbs_2t/23027.jpg')";
+
+        const pinInputs = document.querySelectorAll('.input');
+        const loginView = document.getElementById('login-view');
+        const successView = document.getElementById('success-view');
+        const errorMessage = document.getElementById('error-message');
+
+        // Adiciona funcionalidade de avanço automático e deleção no Backspace
+        pinInputs.forEach((input, idx) => {
+            input.addEventListener('input', (e) => {
+                // Remove qualquer mensagem de erro
+                errorMessage.textContent = '';
+                
+                if (e.target.value.length === 1 && idx < pinInputs.length - 1) {
+                    // Avança para o próximo input
+                    pinInputs[idx + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && e.target.value.length === 0 && idx > 0) {
+                    // Volta para o input anterior e o limpa
+                    pinInputs[idx - 1].focus();
+                }
+            });
+        });
+
+        // Função para verificar o PIN
+        function checkPin() {
+            const enteredPinStr = Array.from(pinInputs).map(input => input.value).join('');
+
+            // 1. Valida se são 4 dígitos
+            if (enteredPinStr.length !== 4) {
+                errorMessage.textContent = 'Por favor, insira o ano completo (4 dígitos).';
+                pinInputs[0].focus();
+                return;
+            }
+
+            const enteredYear = parseInt(enteredPinStr, 10);
+
+            // 2. Verifica se o ano é exatamente 1999
+            const isCorrectYear = enteredYear === CORRECT_YEAR;
+
+            if (isCorrectYear) {
+                // PIN CORRETO: Muda para a tela de sucesso (Web 2) E MUDA O FUNDO
+                loginView.classList.add('hidden');
+                successView.classList.remove('hidden');
+                document.body.style.backgroundImage = YAKAZA_BG; // Define o fundo Yakaza/neve
+            } else {
+                // PIN INCORRETO: Exibe erro e limpa os campos
+                errorMessage.textContent = `Ano de aniversário incorreto. O ano correto é ${CORRECT_YEAR}.`;
+                pinInputs.forEach(input => input.value = '');
+                pinInputs[0].focus();
+            }
+        }
+
+        // Função para resetar e voltar para a tela de login
+        function resetApp() {
+            // Limpa os inputs
+            pinInputs.forEach(input => input.value = '');
+            errorMessage.textContent = '';
+            
+            // Troca a visualização E MUDA O FUNDO DE VOLTA
+            successView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+            document.body.style.backgroundImage = JAMAICA_BG; // Volta o fundo Jamaica
+            pinInputs[0].focus();
+        }
+        
+        // Foca no primeiro input ao carregar
+        window.onload = () => pinInputs[0].focus();
+
+    </script>
+</body>
+</html>
